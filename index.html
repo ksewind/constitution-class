@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>헌법 전문에 담긴 우리의 가치 찾기 (1~7차시 통합)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -10,42 +10,87 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-    
+
     <style>
-        body {
+        /* =====================================================================
+           [1] 기본 뷰포트 및 스테이지 설정 (이중 축소 버그 완전 해결)
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
             font-family: 'Gowun Batang', serif;
             background-color: #1a1a1a;
             margin: 0;
             padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
             overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            width: 100vw;
-            word-break: keep-all; /* 자연스러운 줄바꿈 적용 */
+            word-break: keep-all;
             overflow-wrap: break-word;
+            touch-action: pan-y;
         }
 
-        /* 16:9 고정 해상도 컨테이너 */
+        /* 화면 전체를 감싸는 고정 스테이지 (Flexbox 압축 방지) */
+        #viewport-stage {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            background-color: #1a1a1a;
+            overflow: hidden;
+        }
+
+        /* 공통 앱 컨테이너 배경 스타일 */
         #app-container {
-            width: 1920px;
-            height: 1080px;
             background-color: #fbf7f0;
-            background-image: 
+            background-image:
                 radial-gradient(#e5ddd0 1px, transparent 0),
                 radial-gradient(#e5ddd0 1px, transparent 0);
             background-size: 40px 40px;
             background-position: 0 0, 20px 20px;
-            position: relative;
-            transform-origin: center center;
-            box-shadow: 0 0 50px rgba(0,0,0,0.8);
             overflow: hidden;
+        }
+
+        /* [모드 A] 16:9 슬라이드 원본 비율 모드 (PC, 태블릿, 모바일 가로 화면) */
+        #app-container.mode-slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1920px;
+            height: 1080px;
+            flex-shrink: 0;
+            transform-origin: center center;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            will-change: transform;
+        }
+
+        /* [모드 B] 모바일 세로 화면 맞춤 모드 */
+        #app-container.mode-mobile {
+            position: relative;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            transform: none !important;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 버튼 터치 최적화 (연속 탭 시 확대 방지) */
+        button, a {
+            touch-action: manipulation;
         }
 
         /* 부드러운 화면 전환 */
         .fade-transition {
-            transition: opacity 0.35s ease-in-out, transform 0.35s ease-in-out;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
         }
         .fade-out {
             opacity: 0;
@@ -71,7 +116,7 @@
             outline: none;
             border-bottom: 3px dashed #a67c52;
             padding: 2px 14px;
-            background: rgba(255,255,255,0.65);
+            background: rgba(255, 255, 255, 0.65);
             border-radius: 10px;
             transition: all 0.2s;
             display: inline-block;
@@ -80,14 +125,16 @@
             background: #ffffff;
             border-bottom-style: solid;
             border-bottom-color: #b34036;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
 
-        /* 가림 방지를 위한 완벽한 중앙 정렬 & 안전 스크롤 래퍼 */
-        #slide-content-wrapper {
+        /* =====================================================================
+           [2] 16:9 슬라이드 모드(mode-slide) 레이아웃 스타일
+           ===================================================================== */
+        .mode-slide #slide-content-wrapper {
             position: absolute;
             top: 90px;
-            bottom: 180px; /* 하단 여백 및 교사용 길잡이 공간 */
+            bottom: 180px;
             left: 110px;
             right: 110px;
             display: flex;
@@ -95,18 +142,21 @@
             overflow-y: auto;
             padding: 10px 20px;
         }
-        
-        /* 내용이 짧으면 정중앙 정렬, 길면 상단 잘림 없이 위에서부터 시작 */
+
         #slide-content {
             margin: auto;
             width: 100%;
         }
 
-        #slide-content-wrapper::-webkit-scrollbar { width: 8px; }
+        #slide-content-wrapper::-webkit-scrollbar,
+        .mode-mobile #lobby-screen::-webkit-scrollbar,
+        .mode-mobile #teacher-guide::-webkit-scrollbar {
+            width: 8px;
+        }
         #slide-content-wrapper::-webkit-scrollbar-track { background: transparent; }
         #slide-content-wrapper::-webkit-scrollbar-thumb { background: #d3c2b1; border-radius: 10px; }
 
-        /* 하단 교사용 길잡이 박스 */
+        /* 하단 교사용 길잡이 박스 (16:9 기본) */
         #teacher-guide {
             position: absolute;
             bottom: 35px;
@@ -114,16 +164,16 @@
             transform: translate(-50%, 150%);
             opacity: 0;
             pointer-events: none;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             width: 86%;
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(255, 255, 255, 0.97);
             backdrop-filter: blur(10px);
             border: 3px solid #e2d5c3;
             border-left: 10px solid #a67c52;
             border-radius: 20px;
             padding: 22px 40px;
             box-shadow: 0 15px 35px rgba(58, 48, 40, 0.2);
-            z-index: 50;
+            z-index: 60;
         }
 
         #teacher-guide.show {
@@ -133,126 +183,603 @@
         }
 
         .lobby-card:hover {
-            transform: translateY(-10px);
+            transform: translateY(-8px);
             border-color: #a67c52;
             box-shadow: 0 20px 40px rgba(166, 124, 82, 0.25);
         }
 
         /* 외부 링크 버튼 디자인 */
-        .resource-link { 
-            display: inline-flex; 
+        .resource-link {
+            display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 12px;
             background-color: #ffffff;
             color: #2c3e50;
-            text-decoration: none; 
-            font-weight: bold; 
+            text-decoration: none;
+            font-weight: bold;
             font-size: 28px;
             padding: 14px 28px;
             border-radius: 20px;
             border: 3px solid #d3c2b1;
-            transition: all 0.25s; 
-            box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+            transition: all 0.25s;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.06);
         }
-        .resource-link:hover { 
-            background-color: #fdf5f5; 
-            color: #b34036; 
-            border-color: #b34036; 
-            transform: translateY(-3px); 
-            box-shadow: 0 12px 20px rgba(179, 64, 54, 0.15); 
+        .resource-link:hover {
+            background-color: #fdf5f5;
+            color: #b34036;
+            border-color: #b34036;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(179, 64, 54, 0.15);
+        }
+
+        /* 모바일 전용 하단 바는 16:9 모드에서 숨김 */
+        .mode-slide #mobile-bottom-nav {
+            display: none !important;
+        }
+
+        /* =====================================================================
+           [3] 모바일 맞춤 모드(mode-mobile) 전용 반응형 오버라이드
+           ===================================================================== */
+        .mode-mobile #lobby-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start !important;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)) 16px !important;
+        }
+
+        .mode-mobile #lobby-top-actions {
+            position: static !important;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .mode-mobile #lobby-badge {
+            font-size: 13px !important;
+            padding: 5px 14px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .mode-mobile #lobby-title {
+            font-size: 26px !important;
+            line-height: 1.3 !important;
+            margin-bottom: 6px !important;
+            text-align: center;
+        }
+
+        .mode-mobile #lobby-subtitle {
+            font-size: 15px !important;
+            margin-bottom: 18px !important;
+            text-align: center;
+        }
+
+        .mode-mobile #lobby-cards-container {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 540px !important;
+        }
+
+        .mode-mobile .lobby-card {
+            padding: 16px 10px !important;
+            border-radius: 18px !important;
+            border-width: 2px !important;
+        }
+        .mode-mobile .lobby-card:hover {
+            transform: none !important;
+        }
+        .mode-mobile .lobby-card:active {
+            transform: scale(0.97);
+            border-color: #a67c52;
+        }
+        .mode-mobile .lobby-card .card-icon {
+            font-size: 38px !important;
+            margin-bottom: 6px !important;
+        }
+        .mode-mobile .lobby-card .card-title {
+            font-size: 18px !important;
+            margin-bottom: 6px !important;
+        }
+        .mode-mobile .lobby-card .card-subtitle {
+            font-size: 13px !important;
+            padding: 6px 8px !important;
+            border-radius: 10px !important;
+        }
+
+        .mode-mobile #lobby-tip {
+            margin-top: 18px !important;
+            padding: 12px 16px !important;
+            font-size: 13px !important;
+            line-height: 1.55 !important;
+            border-radius: 16px !important;
+            text-align: center;
+            width: 100%;
+            max-width: 540px;
+        }
+        .mode-mobile #lobby-tip kbd,
+        .mode-mobile #lobby-tip span {
+            font-size: 12px !important;
+            padding: 2px 6px !important;
+        }
+
+        /* 모바일 프레젠테이션 화면 상단 헤더 */
+        .mode-mobile #presentation-screen {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .mode-mobile #progress-bar-wrap {
+            position: relative !important;
+            height: 5px !important;
+            flex-shrink: 0;
+        }
+
+        .mode-mobile #pres-header {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            display: flex !important;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: calc(10px + env(safe-area-inset-top)) 12px 10px 12px !important;
+            background: rgba(251, 247, 240, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1.5px solid #e2d5c3;
+            flex-shrink: 0;
+            z-index: 40;
+        }
+
+        .mode-mobile #pres-header-left,
+        .mode-mobile #pres-header-right {
+            position: static !important;
+            display: flex;
+            align-items: center;
+            gap: 6px !important;
+        }
+
+        .mode-mobile .header-btn {
+            font-size: 13px !important;
+            padding: 7px 11px !important;
+            gap: 4px !important;
+            border-radius: 999px !important;
+            white-space: nowrap;
+        }
+        .mode-mobile .header-btn svg {
+            width: 16px !important;
+            height: 16px !important;
+        }
+        .mode-mobile .header-btn .shortcut-hint {
+            display: none !important;
+        }
+
+        .mode-mobile #session-badge {
+            font-size: 12px !important;
+            padding: 6px 10px !important;
+            max-width: 135px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mode-mobile #page-indicator-box {
+            font-size: 13px !important;
+            padding: 6px 10px !important;
+            letter-spacing: 0.05em !important;
+        }
+
+        /* 모바일에서는 좌우 플로팅 화살표 숨기고 하단 전용 바 사용 */
+        .mode-mobile .desktop-nav-arrow {
+            display: none !important;
+        }
+
+        /* 모바일 슬라이드 스크롤 본문 영역 */
+        .mode-mobile #slide-content-wrapper {
+            position: relative !important;
+            top: auto !important;
+            bottom: auto !important;
+            left: auto !important;
+            right: auto !important;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 18px 16px 28px 16px !important;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mode-mobile #slide-content {
+            margin: auto 0;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* 모바일 전용 하단 내비게이션 바 */
+        .mode-mobile #mobile-bottom-nav {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) 14px;
+            background: rgba(255, 255, 255, 0.96);
+            border-top: 2px solid #e2d5c3;
+            flex-shrink: 0;
+            z-index: 45;
+        }
+
+        /* 모바일 스크롤 안내 뱃지 */
+        .mode-mobile #scroll-indicator {
+            bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+        }
+        .mode-mobile #scroll-indicator span {
+            font-size: 13px !important;
+            padding: 7px 16px !important;
+            border-width: 1.5px !important;
+        }
+
+        /* 모바일 교사용 길잡이 시트 */
+        .mode-mobile #teacher-guide {
+            bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+            width: calc(100% - 24px) !important;
+            max-height: 46dvh;
+            overflow-y: auto;
+            padding: 16px 18px !important;
+            border-width: 2px !important;
+            border-left-width: 6px !important;
+            border-radius: 16px !important;
+        }
+        .mode-mobile #teacher-guide h3 {
+            font-size: 14px !important;
+        }
+        .mode-mobile #teacher-guide h3 svg {
+            width: 18px !important;
+            height: 18px !important;
+        }
+        .mode-mobile #teacher-guide button {
+            font-size: 13px !important;
+        }
+        .mode-mobile #guide-text {
+            font-size: 15px !important;
+            line-height: 1.6 !important;
+        }
+
+        /* =====================================================================
+           [4] 모바일 모드 내부 슬라이드 컨텐츠 자동 적응 규칙 (1~7차시 전체 대응)
+           ===================================================================== */
+        .mode-mobile #slide-content h1 {
+            font-size: 28px !important;
+            line-height: 1.35 !important;
+        }
+        .mode-mobile #slide-content h1 span {
+            font-size: 22px !important;
+            margin-top: 8px !important;
+        }
+        .mode-mobile #slide-content h2 {
+            font-size: 20px !important;
+            line-height: 1.4 !important;
+            margin-bottom: 14px !important;
+        }
+        .mode-mobile #slide-content h3 {
+            font-size: 18px !important;
+            line-height: 1.35 !important;
+            margin-bottom: 8px !important;
+        }
+        .mode-mobile #slide-content h3 span {
+            font-size: 14px !important;
+        }
+        .mode-mobile #slide-content p {
+            font-size: 16px !important;
+            line-height: 1.65 !important;
+        }
+        .mode-mobile #slide-content .text-\[130px\],
+        .mode-mobile #slide-content .text-\[110px\],
+        .mode-mobile #slide-content .text-\[85px\],
+        .mode-mobile #slide-content .text-\[75px\],
+        .mode-mobile #slide-content .text-8xl,
+        .mode-mobile #slide-content .text-7xl,
+        .mode-mobile #slide-content .text-6xl {
+            font-size: 46px !important;
+            line-height: 1.2 !important;
+        }
+        .mode-mobile #slide-content .text-5xl {
+            font-size: 22px !important;
+            line-height: 1.35 !important;
+        }
+        .mode-mobile #slide-content .text-4xl {
+            font-size: 18px !important;
+            line-height: 1.45 !important;
+        }
+        .mode-mobile #slide-content .text-3xl,
+        .mode-mobile #slide-content .text-2xl {
+            font-size: 15px !important;
+            line-height: 1.5 !important;
+        }
+
+        /* 큰 패딩/여백 모바일 최적화 */
+        .mode-mobile #slide-content .p-16,
+        .mode-mobile #slide-content .p-14,
+        .mode-mobile #slide-content .p-12,
+        .mode-mobile #slide-content .p-10 {
+            padding: 18px 16px !important;
+        }
+        .mode-mobile #slide-content .p-8,
+        .mode-mobile #slide-content .p-6 {
+            padding: 14px !important;
+        }
+        .mode-mobile #slide-content .px-16,
+        .mode-mobile #slide-content .px-12,
+        .mode-mobile #slide-content .px-10 {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
+        .mode-mobile #slide-content .py-8,
+        .mode-mobile #slide-content .py-5 {
+            padding-top: 12px !important;
+            padding-bottom: 12px !important;
+        }
+        .mode-mobile #slide-content .mb-14,
+        .mode-mobile #slide-content .mb-12,
+        .mode-mobile #slide-content .mb-10 {
+            margin-bottom: 16px !important;
+        }
+        .mode-mobile #slide-content .mt-12 {
+            margin-top: 16px !important;
+        }
+        .mode-mobile #slide-content .gap-12,
+        .mode-mobile #slide-content .gap-10,
+        .mode-mobile #slide-content .gap-8 {
+            gap: 12px !important;
+        }
+        .mode-mobile #slide-content .rounded-\[50px\],
+        .mode-mobile #slide-content .rounded-\[45px\],
+        .mode-mobile #slide-content .rounded-\[40px\],
+        .mode-mobile #slide-content .rounded-\[35px\],
+        .mode-mobile #slide-content .rounded-\[30px\] {
+            border-radius: 20px !important;
+        }
+        .mode-mobile #slide-content .border-t-\[16px\],
+        .mode-mobile #slide-content .border-t-\[14px\] {
+            border-top-width: 8px !important;
+        }
+        .mode-mobile #slide-content .border-l-\[14px\] {
+            border-left-width: 6px !important;
+        }
+        .mode-mobile #slide-content .border-\[8px\],
+        .mode-mobile #slide-content .border-\[6px\],
+        .mode-mobile #slide-content .border-4 {
+            border-width: 2px !important;
+        }
+
+        /* 그리드 및 가로 배치 요소 모바일 세로 전환 */
+        .mode-mobile #slide-content .grid-cols-2,
+        .mode-mobile #slide-content .grid-cols-3 {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+        /* 4칸 아이콘 카드 및 6칸 미니 카드는 2열 그리드로 깔끔하게 표시 */
+        .mode-mobile #slide-content .mobile-grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+        }
+        .mode-mobile #slide-content .mobile-stack {
+            flex-direction: column !important;
+            align-items: stretch !important;
+        }
+        .mode-mobile #slide-content .mobile-stack-center {
+            flex-direction: column !important;
+            align-items: center !important;
+        }
+        .mode-mobile #slide-content .mobile-rotate-arrow {
+            transform: rotate(90deg);
+            margin: 2px auto !important;
+            display: inline-flex !important;
+            justify-content: center;
+        }
+        .mode-mobile #slide-content .mobile-rotate-arrow svg {
+            width: 28px !important;
+            height: 28px !important;
+        }
+
+        /* 돋보기(1-3) 모바일 축소 대응 */
+        .mode-mobile #slide-content .magnifier-wrap {
+            transform: scale(0.55);
+            margin: -35px auto 0 auto !important;
+        }
+
+        /* 원형 카드(6-2) 모바일 반응형 카드 전환 */
+        .mode-mobile #slide-content .circle-card {
+            width: 100% !important;
+            height: auto !important;
+            border-radius: 22px !important;
+            border-width: 4px !important;
+            padding: 18px 16px !important;
+        }
+
+        /* 포스트잇(1-8) 및 좋아바(7-4) 높이 최적화 */
+        .mode-mobile #slide-content .min-h-\[360px\],
+        .mode-mobile #slide-content .min-h-\[340px\] {
+            min-height: 140px !important;
+        }
+        .mode-mobile #slide-content .postit-pin {
+            width: 22px !important;
+            height: 22px !important;
+            margin-top: -26px !important;
+            margin-bottom: 8px !important;
+        }
+        .mode-mobile #slide-content .transform.scale-105 {
+            transform: none !important;
+        }
+
+        /* 편집 가능 빈칸(contenteditable) 가로 넘침 완벽 방지 */
+        .mode-mobile #slide-content [contenteditable="true"] {
+            min-width: 90px !important;
+            max-width: 100% !important;
+            font-size: 16px !important;
+            line-height: 1.6 !important;
+            padding: 3px 10px !important;
+            border-bottom-width: 2px !important;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        /* 외부 링크 버튼 모바일 최적화 */
+        .mode-mobile #slide-content .resource-link {
+            font-size: 14px !important;
+            padding: 10px 16px !important;
+            border-radius: 14px !important;
+            border-width: 2px !important;
+            gap: 8px !important;
+            width: 100%;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        /* 태그 뱃지(7-5 등) 모바일 최적화 */
+        .mode-mobile #slide-content .tag-chip {
+            font-size: 13px !important;
+            padding: 5px 12px !important;
         }
     </style>
 </head>
 <body>
 
-    <!-- 16:9 고정 앱 컨테이너 -->
-    <div id="app-container">
-        
-        <!-- [1] 로비 (목차) 화면 -->
-        <div id="lobby-screen" class="w-full h-full flex flex-col justify-center items-center fade-transition pt-6" style="display: flex;">
-            <div class="inline-block bg-[#e2d5c3]/60 text-[#6b5c4f] px-8 py-2 rounded-full text-2xl font-bold mb-4">초등학교 4~6학년 민주시민교육 프로젝트</div>
-            <h1 class="text-7xl font-bold text-[#3a3028] mb-3 tracking-tight">🔍 헌법 전문(前文) 가치 탐험대</h1>
-            <p class="text-3xl text-[#a67c52] mb-12 font-bold">헌법 전문으로 살펴보는 우리 사회의 가치 지향 (총 7차시)</p>
-            
-            <div id="lobby-cards-container" class="grid grid-cols-4 gap-8 px-24 w-full max-w-[1800px]">
-                <!-- 자바스크립트로 1~7차시 카드가 자동 생성됩니다 -->
-            </div>
-            
-            <!-- 교사 팁 안내 -->
-            <div class="mt-12 bg-white/85 px-10 py-4 rounded-full shadow-md text-2xl text-[#6b5c4f] font-bold border-2 border-[#e2d5c3]">
-                💡 수업 팁: 슬라이드 화면에서 키보드 <kbd class="bg-gray-100 border border-gray-300 px-3 py-1 rounded-lg text-[#b34036] shadow-sm mx-1">T</kbd> 키를 누르거나 우측 상단 <span class="bg-white border border-gray-300 px-4 py-1.5 rounded-xl shadow-sm mx-1 text-[#a67c52]">💡 길잡이</span> 버튼을 누르면 교사용 발문이 켜집니다.
-            </div>
-        </div>
+    <!-- 전체 뷰포트 스테이지 -->
+    <div id="viewport-stage">
 
-        <!-- [2] 프레젠테이션 (수업) 화면 -->
-        <div id="presentation-screen" class="w-full h-full fade-transition relative" style="display: none;">
-            
-            <!-- 상단 진행바 -->
-            <div class="absolute top-0 left-0 w-full h-3 bg-[#e2d5c3]">
-                <div id="progress-bar" class="h-full bg-[#8c7355] transition-all duration-500 w-0"></div>
+        <!-- 자동 반응형 앱 컨테이너 (PC/가로: 16:9 자동 스케일링 | 모바일 세로: 맞춤 레이아웃) -->
+        <div id="app-container" class="mode-slide">
+
+            <!-- [1] 로비 (목차) 화면 -->
+            <div id="lobby-screen" class="w-full h-full flex flex-col justify-center items-center fade-transition pt-6 relative" style="display: flex;">
+                
+                <!-- 로비 우측 상단 화면 보기 전환 & 전체화면 버튼 -->
+                <div id="lobby-top-actions" class="absolute top-7 right-12 flex items-center gap-3 z-50">
+                    <button onclick="toggleViewMode()" class="mode-toggle-btn header-btn bg-white/85 hover:bg-white text-[#6b5c4f] px-5 py-2.5 rounded-full shadow-md transition font-bold flex items-center gap-2 text-2xl border border-[#e2d5c3]" title="화면 보기 방식 전환 (자동 / 모바일 맞춤 / 16:9 슬라이드)">
+                        <span class="mode-toggle-label">📱 모바일 보기</span>
+                    </button>
+                    <button onclick="toggleFullscreen()" id="lobby-fs-btn" class="header-btn bg-white/85 hover:bg-white text-[#6b5c4f] px-5 py-2.5 rounded-full shadow-md transition font-bold flex items-center gap-2 text-2xl border border-[#e2d5c3]" title="전체화면 전환">
+                        ⛶ <span class="shortcut-hint">전체화면</span>
+                    </button>
+                </div>
+
+                <div id="lobby-badge" class="inline-block bg-[#e2d5c3]/60 text-[#6b5c4f] px-8 py-2 rounded-full text-2xl font-bold mb-4">초등학교 4~6학년 민주시민교육 프로젝트</div>
+                <h1 id="lobby-title" class="text-7xl font-bold text-[#3a3028] mb-3 tracking-tight">🔍 헌법 전문(前文) 가치 탐험대</h1>
+                <p id="lobby-subtitle" class="text-3xl text-[#a67c52] mb-12 font-bold">헌법 전문으로 살펴보는 우리 사회의 가치 지향 (총 7차시)</p>
+
+                <div id="lobby-cards-container" class="grid grid-cols-4 gap-8 px-24 w-full max-w-[1800px]">
+                    <!-- 자바스크립트로 1~7차시 카드가 자동 생성됩니다 -->
+                </div>
+
+                <!-- 교사 팁 안내 -->
+                <div id="lobby-tip" class="mt-12 bg-white/85 px-10 py-4 rounded-full shadow-md text-2xl text-[#6b5c4f] font-bold border-2 border-[#e2d5c3]">
+                    💡 수업 팁: 슬라이드에서 키보드 <kbd class="bg-gray-100 border border-gray-300 px-3 py-1 rounded-lg text-[#b34036] shadow-sm mx-1">T</kbd> 키나 <span class="bg-white border border-gray-300 px-4 py-1.5 rounded-xl shadow-sm mx-1 text-[#a67c52]">💡 길잡이</span> 버튼을 누르면 교사용 발문이 켜집니다. (모바일에서는 좌우 스와이프 가능)
+                </div>
             </div>
-            
-            <!-- 좌측 상단: 목차로 & 차시 표시 -->
-            <div class="absolute top-7 left-12 flex items-center gap-4 z-50">
-                <button onclick="goToLobby()" class="flex items-center gap-2 text-[#a67c52] hover:text-[#3a3028] hover:bg-white transition bg-white/80 px-6 py-2.5 rounded-full shadow-md font-bold text-2xl border border-[#e2d5c3]">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    목차로
+
+            <!-- [2] 프레젠테이션 (수업) 화면 -->
+            <div id="presentation-screen" class="w-full h-full fade-transition relative" style="display: none;">
+
+                <!-- 상단 진행바 -->
+                <div id="progress-bar-wrap" class="absolute top-0 left-0 w-full h-3 bg-[#e2d5c3] z-50">
+                    <div id="progress-bar" class="h-full bg-[#8c7355] transition-all duration-500 w-0"></div>
+                </div>
+
+                <!-- 상단 헤더 (PC에서는 좌우 분리, 모바일에서는 상단 고정 바) -->
+                <div id="pres-header">
+                    <!-- 좌측 상단: 목차로 & 차시 표시 -->
+                    <div id="pres-header-left" class="absolute top-7 left-12 flex items-center gap-4 z-50">
+                        <button onclick="goToLobby()" class="header-btn flex items-center gap-2 text-[#a67c52] hover:text-[#3a3028] hover:bg-white transition bg-white/85 px-6 py-2.5 rounded-full shadow-md font-bold text-2xl border border-[#e2d5c3]">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                            목차로
+                        </button>
+                        <span id="session-badge" class="bg-[#8c7355] text-white px-6 py-2.5 rounded-full text-2xl font-bold shadow-sm">1차시</span>
+                    </div>
+
+                    <!-- 우측 상단: 화면 모드 전환, 길잡이 버튼 & 페이지 번호 -->
+                    <div id="pres-header-right" class="absolute top-7 right-12 flex items-center gap-4 z-50">
+                        <button onclick="toggleViewMode()" class="mode-toggle-btn header-btn bg-white/85 hover:bg-white text-[#6b5c4f] px-5 py-2.5 rounded-full shadow-md transition font-bold flex items-center gap-2 text-2xl border border-[#e2d5c3]" title="화면 보기 방식 전환">
+                            <span class="mode-toggle-label">📱 맞춤</span>
+                        </button>
+                        <button onclick="toggleTeacherGuide()" class="header-btn bg-white/85 hover:bg-white text-[#a67c52] px-6 py-2.5 rounded-full shadow-md transition font-bold flex items-center gap-2 text-2xl border border-[#e2d5c3]" title="단축키 'T'로 켜고 끌 수 있습니다">
+                            <span id="guide-icon">💡</span> 길잡이 <span class="shortcut-hint text-lg text-gray-400 font-normal">[T]</span>
+                        </button>
+                        <div id="page-indicator-box" class="text-[#8c7355] text-3xl font-bold tracking-widest bg-white/85 px-6 py-2 rounded-full shadow-md border border-[#e2d5c3]">
+                            <span id="page-indicator">1 / 8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 슬라이드 컨텐츠 영역 (완벽한 중앙 정렬 및 안전 스크롤) -->
+                <div id="slide-content-wrapper">
+                    <div id="slide-content" class="fade-transition">
+                        <!-- 자바스크립트를 통해 이곳에 내용이 주입됩니다 -->
+                    </div>
+                </div>
+
+                <!-- 스크롤 안내 인디케이터 (내용이 길 경우 1회성 노출) -->
+                <div id="scroll-indicator" class="absolute bottom-[195px] left-1/2 transform -translate-x-1/2 flex flex-col items-center opacity-0 pointer-events-none transition-opacity duration-300 z-40 hidden">
+                    <span class="bg-white/95 text-[#b34036] px-8 py-3 rounded-full shadow-lg font-bold text-2xl border-2 border-[#b34036] flex items-center gap-2 animate-bounce">
+                        👇 아래로 스크롤하여 더 보기
+                    </span>
+                </div>
+
+                <!-- 하단 교사용 길잡이 -->
+                <div id="teacher-guide">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-[#a67c52] text-2xl font-bold flex items-center gap-2">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                            교사용 길잡이 (수업 발문 및 지도 팁)
+                        </h3>
+                        <button onclick="toggleTeacherGuide()" class="text-gray-400 hover:text-gray-700 text-xl font-bold px-2 py-1">✕ 닫기</button>
+                    </div>
+                    <p id="guide-text" class="text-[#3a3028] text-[30px] leading-snug font-bold"></p>
+                </div>
+
+                <!-- 데스크톱/16:9 모드 좌우 넘김 버튼 -->
+                <button onclick="prevSlide()" id="desktop-prev-btn" class="desktop-nav-arrow absolute left-6 top-1/2 transform -translate-y-1/2 bg-white/75 hover:bg-white p-5 rounded-full shadow-lg text-[#8c7355] hover:text-[#3a3028] transition z-40 border border-[#e2d5c3]" aria-label="이전 슬라이드">
+                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg>
                 </button>
-                <span id="session-badge" class="bg-[#8c7355] text-white px-6 py-2.5 rounded-full text-2xl font-bold shadow-sm">1차시</span>
-            </div>
-            
-            <!-- 우측 상단: 길잡이 버튼 & 페이지 번호 -->
-            <div class="absolute top-7 right-12 flex items-center gap-4 z-50">
-                <button onclick="toggleTeacherGuide()" class="bg-white/80 hover:bg-white text-[#a67c52] px-6 py-2.5 rounded-full shadow-md transition font-bold flex items-center gap-2 text-2xl border border-[#e2d5c3]" title="단축키 'T'로 켜고 끌 수 있습니다">
-                    <span id="guide-icon">💡</span> 길잡이 <span class="text-lg text-gray-400 font-normal">[T]</span>
+                <button onclick="nextSlide()" id="desktop-next-btn" class="desktop-nav-arrow absolute right-6 top-1/2 transform -translate-y-1/2 bg-white/75 hover:bg-white p-5 rounded-full shadow-lg text-[#8c7355] hover:text-[#3a3028] transition z-40 border border-[#e2d5c3]" aria-label="다음 슬라이드">
+                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
                 </button>
-                <div class="text-[#8c7355] text-3xl font-bold tracking-widest bg-white/80 px-6 py-2 rounded-full shadow-md border border-[#e2d5c3]">
-                    <span id="page-indicator">1 / 8</span>
+
+                <!-- 모바일 맞춤 모드 전용 하단 내비게이션 바 -->
+                <div id="mobile-bottom-nav" style="display: none;">
+                    <button onclick="prevSlide()" id="mobile-prev-btn" class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#fbf7f0] active:bg-[#e2d5c3] text-[#6b5c4f] font-bold text-[15px] border-2 border-[#e2d5c3] transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                        이전
+                    </button>
+                    <button onclick="nextSlide()" id="mobile-next-btn" class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#8c7355] active:bg-[#6b5c4f] text-white font-bold text-[15px] border-2 border-[#8c7355] transition shadow-sm">
+                        다음
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
                 </div>
             </div>
 
-            <!-- 슬라이드 컨텐츠 영역 (완벽한 중앙 정렬 및 가림 방지) -->
-            <div id="slide-content-wrapper">
-                <div id="slide-content" class="fade-transition">
-                    <!-- 자바스크립트를 통해 이곳에 내용이 주입됩니다 -->
-                </div>
-            </div>
-
-            <!-- 스크롤 안내 인디케이터 (만약 내용이 길어질 경우에만 1회성으로 나타남) -->
-            <div id="scroll-indicator" class="absolute bottom-[195px] left-1/2 transform -translate-x-1/2 flex flex-col items-center opacity-0 pointer-events-none transition-opacity duration-300 z-40 hidden">
-                <span class="bg-white/95 text-[#b34036] px-8 py-3 rounded-full shadow-lg font-bold text-2xl border-2 border-[#b34036] flex items-center gap-2 animate-bounce">
-                    👇 아래로 스크롤하여 더 보기
-                </span>
-            </div>
-
-            <!-- 하단 교사용 길잡이 -->
-            <div id="teacher-guide">
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="text-[#a67c52] text-2xl font-bold flex items-center gap-2">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-                        교사용 길잡이 (수업 발문 및 지도 팁)
-                    </h3>
-                    <button onclick="toggleTeacherGuide()" class="text-gray-400 hover:text-gray-700 text-xl font-bold">✕ 닫기</button>
-                </div>
-                <p id="guide-text" class="text-[#3a3028] text-[30px] leading-snug font-bold"></p>
-            </div>
-
-            <!-- 좌우 넘김 버튼 -->
-            <button onclick="prevSlide()" class="absolute left-6 top-1/2 transform -translate-y-1/2 bg-white/70 hover:bg-white p-5 rounded-full shadow-lg text-[#8c7355] hover:text-[#3a3028] transition z-40 border border-[#e2d5c3]">
-                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <button onclick="nextSlide()" class="absolute right-6 top-1/2 transform -translate-y-1/2 bg-white/70 hover:bg-white p-5 rounded-full shadow-lg text-[#8c7355] hover:text-[#3a3028] transition z-40 border border-[#e2d5c3]">
-                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
-            </button>
         </div>
-
     </div>
 
     <!-- 기능 및 데이터 스크립트 -->
     <script>
         /* =========================================================================
-           [프로젝트 통합 데이터 영역] 
-           가독성(버전1)과 풍부한 내용(버전2)을 결합하여 슬라이드를 큼직하고 여유롭게 분할 구성했습니다.
+           [프로젝트 통합 데이터 영역]
+           1~7차시 전체 슬라이드 콘텐츠 (반응형 보조 클래스 추가)
            ========================================================================= */
         const projectData = [
             // ==================== [1차시] 엄청 긴 한 문장, 국가의 좌우명 (8장) ====================
@@ -261,7 +788,6 @@
                 subtitle: "엄청 긴 한 문장",
                 icon: "📜",
                 slides: [
-                    // 1-1: 타이틀
                     {
                         content: `
                             <div class="text-center">
@@ -275,7 +801,6 @@
                         `,
                         guide: "[문제인식] 여러분, 이렇게 긴 한 문장을 본 적이 있나요? 오늘 우리는 우리나라에서 가장 중요하고, 엄청나게 긴 한 문장을 만나볼 거예요."
                     },
-                    // 1-2: 한 번에 안 끊어 읽기 도전
                     {
                         content: `
                             <div class="text-center mb-8">
@@ -289,11 +814,10 @@
                         `,
                         guide: "[만남] 화면에 있는 이 긴 글이 바로 우리나라 헌법의 맨 앞장, '헌법 전문'입니다. 한 호흡으로 어디까지 안 끊고 읽을 수 있을까요? 다 같이 소리 내어 읽어봅시다!"
                     },
-                    // 1-3: 마침표 하나의 질문
                     {
                         content: `
                             <div class="flex flex-col justify-center items-center text-center">
-                                <div class="relative mb-14">
+                                <div class="relative mb-14 magnifier-wrap">
                                     <div class="w-64 h-64 rounded-full border-[20px] border-[#d3c2b1] flex items-center justify-center bg-white shadow-2xl relative z-10">
                                         <span class="text-[200px] pulse-dot font-sans -mt-20">.</span>
                                     </div>
@@ -307,26 +831,25 @@
                         `,
                         guide: "[열린 질문] 다들 숨차죠? 총 450자가 넘는 긴 글인데 문장을 끝내는 마침표가 맨 마지막에 딱 하나밖에 없어요. 왜 이렇게 만들었을까요? 학생들의 자유로운 추측을 들어보세요."
                     },
-                    // 1-4: 과거-현재-미래의 구조
                     {
                         content: `
                             <div class="text-center mb-12">
                                 <h2 class="text-6xl font-bold text-[#3a3028] mb-4">끊어지지 않는 우리의 다짐</h2>
                                 <p class="text-3xl text-[#a67c52] font-bold">과거, 현재, 미래가 영원히 하나로 이어지기를 바라는 마음!</p>
                             </div>
-                            <div class="flex justify-between items-stretch w-full gap-8">
+                            <div class="flex justify-between items-stretch w-full gap-8 mobile-stack">
                                 <div class="flex-1 bg-white/85 p-12 rounded-[40px] shadow-xl border-t-[16px] border-[#8e9aaf] text-center flex flex-col justify-center">
                                     <div class="text-6xl mb-6">🏛️</div>
                                     <h3 class="text-5xl font-bold mb-6 text-[#5c6b84]">과거</h3>
                                     <p class="text-4xl text-[#3a3028] font-bold leading-relaxed">우리의 자랑스러운<br>역사와 이겨낸 아픔</p>
                                 </div>
-                                <div class="text-[#a67c52] flex items-center"><svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></div>
+                                <div class="text-[#a67c52] flex items-center mobile-rotate-arrow"><svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></div>
                                 <div class="flex-1 bg-white/85 p-12 rounded-[40px] shadow-xl border-t-[16px] border-[#e09f3e] text-center flex flex-col justify-center">
                                     <div class="text-6xl mb-6">🤝</div>
                                     <h3 class="text-5xl font-bold mb-6 text-[#b87c24]">현재</h3>
                                     <p class="text-4xl text-[#3a3028] font-bold leading-relaxed">지금 우리 사회가<br>지켜야 할 가치와 약속</p>
                                 </div>
-                                <div class="text-[#a67c52] flex items-center"><svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></div>
+                                <div class="text-[#a67c52] flex items-center mobile-rotate-arrow"><svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></div>
                                 <div class="flex-1 bg-white/85 p-12 rounded-[40px] shadow-xl border-t-[16px] border-[#729b79] text-center flex flex-col justify-center">
                                     <div class="text-6xl mb-6">🌱</div>
                                     <h3 class="text-5xl font-bold mb-6 text-[#4a6b51]">미래</h3>
@@ -336,12 +859,11 @@
                         `,
                         guide: "[의미 발견] 주어부터 서술어까지 하나의 문장으로 이어진 이유는 과거 선조들의 노력, 지금 우리의 약속, 미래 후손들의 행복이 '결코 끊어지지 않고 이어지기를' 바라는 마음 때문입니다."
                     },
-                    // 1-5: 이야기로 만나는 헌법 단어 (한자 병기 + 법제처 링크)
                     {
                         content: `
-                            <div class="flex justify-between items-end mb-10">
+                            <div class="flex justify-between items-end mb-10 mobile-stack gap-4">
                                 <h2 class="text-5xl font-bold text-[#a67c52]">[탐구] 헌법 단어, 이야기로 쉽게 풀다</h2>
-                                <a href="https://www.moleg.go.kr/child/" target="_blank" class="resource-link">🔍 어린이 법제처 바로가기</a>
+                                <a href="https://www.moleg.go.kr/child/" target="_blank" rel="noopener noreferrer" class="resource-link">🔍 어린이 법제처 바로가기</a>
                             </div>
                             <div class="grid grid-cols-2 gap-10">
                                 <div class="bg-white/90 p-10 rounded-3xl shadow-lg border-l-[14px] border-blue-400 flex items-center gap-8">
@@ -376,7 +898,6 @@
                         `,
                         guide: "[문제탐색] 어려운 한자어 같지만 하나씩 비유로 뜯어보면 나라를 세운 사람들의 뜨거운 다짐이 담겨 있어요. 모둠별로 패드를 활용해 '쉬운 헌법 단어 사전'을 만들어봐도 좋습니다."
                     },
-                    // 1-6: 국가의 좌우명, 나의 좌우명 (버전1의 고가독성 슬라이드 복원!)
                     {
                         content: `
                             <h2 class="text-5xl font-bold mb-10 text-[#a67c52]">[탐구] 국가의 좌우명, 그리고 나의 좌우명</h2>
@@ -385,23 +906,22 @@
                                     <div class="absolute top-0 left-0 w-4 h-full bg-[#5c6b84] rounded-l-3xl"></div>
                                     <p class="text-3xl font-bold text-[#5c6b84] mb-4 flex items-center gap-3">⛸️ 피겨여왕 김연아 선수의 좌우명</p>
                                     <p class="text-[36px] text-[#3a3028] leading-[1.7] font-bold">
-                                        "99도까지 열심히 온도를 올려도 마지막 1도를 넘기지 못하면 물이 끓지 않는다. <span class="bg-[#5c6b84] text-white px-4 py-1 rounded-xl text-2xl ml-2">(현재의 고비)</span><br>
-                                        물을 끓이는 건 마지막 1도, 포기하고 싶은 바로 그 1분을 참아내는 것이다. <span class="bg-[#5c6b84] text-white px-4 py-1 rounded-xl text-2xl ml-2">(극복과 미래)</span>"
+                                        "99도까지 열심히 온도를 올려도 마지막 1도를 넘기지 못하면 물이 끓지 않는다. <span class="bg-[#5c6b84] text-white px-4 py-1 rounded-xl text-2xl ml-2 inline-block">(현재의 고비)</span><br>
+                                        물을 끓이는 건 마지막 1도, 포기하고 싶은 바로 그 1분을 참아내는 것이다. <span class="bg-[#5c6b84] text-white px-4 py-1 rounded-xl text-2xl ml-2 inline-block">(극복과 미래)</span>"
                                     </p>
                                 </div>
                                 <div class="bg-white/85 p-10 rounded-3xl shadow-lg border-2 border-[#e2d5c3] relative">
                                     <div class="absolute top-0 left-0 w-4 h-full bg-[#8c6b9d] rounded-l-3xl"></div>
                                     <p class="text-3xl font-bold text-[#8c6b9d] mb-4 flex items-center gap-3">📚 J.K. 롤링 (해리포터 작가)의 다짐</p>
                                     <p class="text-[36px] text-[#3a3028] leading-[1.7] font-bold">
-                                        "실패는 내 삶에서 불필요한 것들을 벗겨내 주었다. <span class="bg-[#8c6b9d] text-white px-4 py-1 rounded-xl text-2xl ml-2">(과거의 경험)</span><br>
-                                        나는 남은 작업에 모든 에너지를 쏟아부었고, 그 밑바닥은 내 삶을 다시 세우는 단단한 기반이 되었다. <span class="bg-[#8c6b9d] text-white px-4 py-1 rounded-xl text-2xl ml-2">(미래의 완성)</span>"
+                                        "실패는 내 삶에서 불필요한 것들을 벗겨내 주었다. <span class="bg-[#8c6b9d] text-white px-4 py-1 rounded-xl text-2xl ml-2 inline-block">(과거의 경험)</span><br>
+                                        나는 남은 작업에 모든 에너지를 쏟아부었고, 그 밑바닥은 내 삶을 다시 세우는 단단한 기반이 되었다. <span class="bg-[#8c6b9d] text-white px-4 py-1 rounded-xl text-2xl ml-2 inline-block">(미래의 완성)</span>"
                                     </p>
                                 </div>
                             </div>
                         `,
                         guide: "[열린 질문] 우리나라는 왜 법전 맨 앞장에 이렇게 긴 다짐을 적어 두었을까요? 바로 국가의 '좌우명'이기 때문입니다. 여러분의 삶을 이끌어갈 좌우명은 무엇인가요?"
                     },
-                    // 1-7: 나만의 아포리즘 만들기
                     {
                         content: `
                             <div class="flex flex-col items-center">
@@ -415,29 +935,28 @@
                                         마침내 <span contenteditable="true" class="text-purple-700 bg-purple-50/70 min-w-[650px]" title="미래의 모습">사람들에게 따뜻한 용기를 주는</span><br>미래의 나를 만날 것을 다짐한다."
                                     </p>
                                 </div>
-                                <p class="text-2xl text-gray-500 mt-6 font-bold">💡 화면의 밑줄 친 빈칸을 마우스로 클릭하면 바로 글씨를 수정할 수 있습니다.</p>
+                                <p class="text-2xl text-gray-500 mt-6 font-bold text-center">💡 화면의 밑줄 친 빈칸을 터치/클릭하면 바로 글씨를 수정할 수 있습니다.</p>
                             </div>
                         `,
                         guide: "[정리 및 성찰] 헌법 전문의 구조(과거의 장점 - 현재의 어려움 극복 - 미래의 다짐)를 본떠서 내 삶을 이끄는 '나만의 전문(좌우명)'을 한 문장으로 완성해 봅시다."
                     },
-                    // 1-8: 우리의 다짐 나누기 (버전1의 포스트잇 칠판 복원!)
                     {
                         content: `
                             <div class="text-center mb-10">
                                 <h2 class="text-5xl font-bold text-[#a67c52]">[성찰] 오늘 우리가 세운 약속 나누기</h2>
-                                <p class="text-3xl text-gray-600 font-bold mt-3">친구들이 발표한 멋진 좌우명을 포스트잇을 클릭해 적어봅시다!</p>
+                                <p class="text-3xl text-gray-600 font-bold mt-3">친구들이 발표한 멋진 좌우명을 포스트잇을 눌러 적어봅시다!</p>
                             </div>
                             <div class="grid grid-cols-3 gap-12 pt-4">
                                 <div class="bg-[#fef08a] p-10 rounded-xl shadow-xl transform -rotate-1 hover:rotate-0 transition flex flex-col min-h-[360px]">
-                                    <div class="w-10 h-10 rounded-full bg-red-500/80 mx-auto -mt-14 mb-6 shadow"></div>
+                                    <div class="postit-pin w-10 h-10 rounded-full bg-red-500/80 mx-auto -mt-14 mb-6 shadow"></div>
                                     <div contenteditable="true" class="flex-grow text-[34px] text-[#3a3028] font-bold leading-[1.7] border-none bg-transparent">[발표 1] 친구의 발표 내용을 이곳에 클릭하여 적어주세요...</div>
                                 </div>
                                 <div class="bg-[#bbf7d0] p-10 rounded-xl shadow-xl transform rotate-1 hover:rotate-0 transition flex flex-col min-h-[360px]">
-                                    <div class="w-10 h-10 rounded-full bg-blue-500/80 mx-auto -mt-14 mb-6 shadow"></div>
+                                    <div class="postit-pin w-10 h-10 rounded-full bg-blue-500/80 mx-auto -mt-14 mb-6 shadow"></div>
                                     <div contenteditable="true" class="flex-grow text-[34px] text-[#3a3028] font-bold leading-[1.7] border-none bg-transparent">[발표 2] 포기하고 싶은 마음을 이겨내고 끝까지 도전하여...</div>
                                 </div>
                                 <div class="bg-[#bfdbfe] p-10 rounded-xl shadow-xl transform -rotate-1 hover:rotate-0 transition flex flex-col min-h-[360px]">
-                                    <div class="w-10 h-10 rounded-full bg-yellow-500/80 mx-auto -mt-14 mb-6 shadow"></div>
+                                    <div class="postit-pin w-10 h-10 rounded-full bg-yellow-500/80 mx-auto -mt-14 mb-6 shadow"></div>
                                     <div contenteditable="true" class="flex-grow text-[34px] text-[#3a3028] font-bold leading-[1.7] border-none bg-transparent">[발표 3] 마침내 따뜻한 세상을 만드는 사람이 될 것을 다짐한다!</div>
                                 </div>
                             </div>
@@ -446,14 +965,13 @@
                     }
                 ]
             },
-            
+
             // ==================== [2차시] 왕의 나라에서 국민의 나라로 (6장) ====================
             {
                 title: "2차시",
                 subtitle: "왕에서 국민으로",
                 icon: "👑",
                 slides: [
-                    // 2-1: 타이틀
                     {
                         content: `
                             <div class="text-center w-full">
@@ -467,7 +985,6 @@
                         `,
                         guide: "[문제인식] 오늘은 '대한민국'이라는 이름이 어떻게 탄생했는지, 독립운동가들이 나라를 잃었을 때 왜 새로운 약속(헌법)을 만들었는지 알아보겠습니다."
                     },
-                    // 2-2: 주권을 잃어버린 시간
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -487,7 +1004,6 @@
                         `,
                         guide: "[만남] 일제강점기, 나라의 주인 될 권리(주권)를 잃고 탄압받던 시대의 사람들은 어떤 마음이 들었을지 깊이 공감해 봅시다."
                     },
-                    // 2-3: 나라를 잃었을 때 만든 최초의 약속 (독립 분리로 가독성 향상)
                     {
                         content: `
                             <div class="w-full text-center">
@@ -501,15 +1017,14 @@
                                 </div>
                             </div>
                         `,
-                        guide: "[열린 질문] V2 계획안의 핵심 질문입니다. 독립운동가들은 단순히 땅을 되찾는 것을 넘어, 법과 민주주의라는 '새로운 질서' 위에 나라를 세우고자 했음을 추론하게 해주세요."
+                        guide: "[열린 질문] 독립운동가들은 단순히 땅을 되찾는 것을 넘어, 법과 민주주의라는 '새로운 질서' 위에 나라를 세우고자 했음을 추론하게 해주세요."
                     },
-                    // 2-4: 대한제국 vs 대한민국 ('교실' 대신 '국가'로 완벽 반영)
                     {
                         content: `
                             <div class="w-full text-center">
                                 <h2 class="text-5xl font-bold mb-4 text-[#a67c52]">[탐구 2] '대한제국' vs '대한민국'</h2>
                                 <p class="text-3xl text-gray-600 font-bold mb-10">왜 옛날의 '대한제국'으로 돌아가지 않고, 새로운 이름을 지었을까요?</p>
-                                <div class="flex justify-center gap-12 items-stretch max-w-6xl mx-auto">
+                                <div class="flex justify-center gap-12 items-stretch max-w-6xl mx-auto mobile-stack">
                                     <div class="bg-white/85 p-12 rounded-[40px] shadow-lg flex-1 flex flex-col items-center border-t-[16px] border-gray-400">
                                         <div class="text-8xl mb-6">👑</div>
                                         <h3 class="text-5xl font-bold text-[#5c6b84] mb-4">대한제국 <span class="text-3xl font-normal">(황제의 나라)</span></h3>
@@ -517,7 +1032,7 @@
                                             왕(황제) 한 사람이<br>모든 것을 결정하는 <span class="text-[#5c6b84] underline">국가</span>
                                         </p>
                                     </div>
-                                    <div class="text-6xl font-bold text-[#a67c52] flex items-center">VS</div>
+                                    <div class="text-6xl font-bold text-[#a67c52] flex items-center justify-center">VS</div>
                                     <div class="bg-white/95 p-12 rounded-[40px] shadow-2xl flex-1 flex flex-col items-center border-4 border-[#a67c52] border-t-[16px]">
                                         <div class="text-8xl mb-6">🤝</div>
                                         <h3 class="text-5xl font-bold text-[#b34036] mb-4">대한민국 <span class="text-3xl font-normal">(국민의 나라)</span></h3>
@@ -528,9 +1043,8 @@
                                 </div>
                             </div>
                         `,
-                        guide: "[문제탐색] 요청하신 대로 '교실' 비유를 '국가'로 명확히 변경했습니다. 황제의 백성이 아니라 국민 스스로가 주인이 되는 나라(민주공화국)를 선택했음을 비교해 주세요."
+                        guide: "[문제탐색] 황제의 백성이 아니라 국민 스스로가 주인이 되는 나라(민주공화국)를 선택했음을 비교해 주세요."
                     },
-                    // 2-5: 1919년 임시헌장 vs 현재 헌법
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -545,12 +1059,11 @@
                                         <p class="text-6xl text-[#3a3028] font-bold">"대한민국은 <span class="text-[#b34036] bg-[#f5e6e5] px-4 py-1 rounded-2xl">민주공화국</span>이다"</p>
                                     </div>
                                 </div>
-                                <a href="https://www.youtube.com/shorts/l8u-X_jioFk" target="_blank" class="resource-link mt-8">🎬 [추천 쇼츠 영상] 미래100년이 읽어주는 대한민국 임시헌장</a>
+                                <a href="https://www.youtube.com/shorts/l8u-X_jioFk" target="_blank" rel="noopener noreferrer" class="resource-link mt-8">🎬 [추천 쇼츠 영상] 미래100년이 읽어주는 대한민국 임시헌장</a>
                             </div>
                         `,
                         guide: "[문제탐색] 1919년 상하이에서 선포된 임시헌장 제1조가 오늘날 우리 헌법 제1조로 고스란히 이어지고 있습니다. 이것이 바로 헌법 전문이 말하는 '법통의 계승'입니다."
                     },
-                    // 2-6: 성찰 - 주권자의 무게
                     {
                         content: `
                             <div class="w-full flex flex-col items-center text-center">
@@ -580,7 +1093,6 @@
                 subtitle: "불의에 항거하다",
                 icon: "✊",
                 slides: [
-                    // 3-1: 타이틀
                     {
                         content: `
                             <div class="text-center w-full">
@@ -594,7 +1106,6 @@
                         `,
                         guide: "[문제인식] 헌법 전문의 두 번째 역사적 사건인 '4·19 민주이념'을 통해 부당한 권력에 맞서는 시민의 권리와 주권자의 역할을 알아봅니다."
                     },
-                    // 3-2: 훼손된 규칙 (가상 딜레마)
                     {
                         content: `
                             <div class="w-full text-center">
@@ -603,7 +1114,7 @@
                                     <p class="text-[42px] font-bold text-[#b34036] leading-[1.7] mb-12">
                                         "만약 반장 선거에서 누군가 몰래 투표함을 바꾸거나,<br>보드게임의 규칙을 자기에게만 유리하게 마음대로 바꾼다면?"
                                     </p>
-                                    <div class="flex justify-center gap-12">
+                                    <div class="flex justify-center gap-12 mobile-stack">
                                         <div class="bg-white p-10 rounded-[30px] border-4 border-gray-300 shadow-md flex-1">
                                             <p class="text-4xl font-bold text-gray-700 mb-4">선택 A (순응)</p>
                                             <p class="text-[34px] text-gray-600 font-bold leading-snug">"그래도 이미 정해진 규칙이고 반장이니까 그냥 참고 따른다."</p>
@@ -618,7 +1129,6 @@
                         `,
                         guide: "[만남] 1960년 3·15 부정선거의 맥락을 '규칙의 훼손'으로 직관적으로 이해하는 활동입니다. 가치 수직선 토론으로 학생들의 생각을 들어보세요."
                     },
-                    // 3-3: 마지막 선택, 항거의 의미 (상단 잘림 완전 해결 + 기사/영상 링크 2개 모두 탑재)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -631,15 +1141,14 @@
                                         <p class="text-[32px] text-gray-800 font-bold">🪧 당시 수송초 학생들의 플래카드: "선배님들의 뒤를 따르겠습니다!"</p>
                                     </div>
                                     <div class="flex justify-center gap-6 flex-wrap">
-                                        <a href="https://www.news1.kr/society/general-society/3292769" target="_blank" class="resource-link">📰 [관련 기사] 4·19 최연소 희생자 수송초 13세 전한승 군</a>
-                                        <a href="https://www.youtube.com/results?search_query=EBS+5%EB%B6%84%EC%82%AC%ED%83%90+4.19+%ED%98%81%EB%AA%85" target="_blank" class="resource-link">📺 [추천 영상] EBS 5분사탐 - 4·19 혁명</a>
+                                        <a href="https://www.news1.kr/society/general-society/3292769" target="_blank" rel="noopener noreferrer" class="resource-link">📰 [관련 기사] 4·19 최연소 희생자 수송초 13세 전한승 군</a>
+                                        <a href="https://www.youtube.com/results?search_query=EBS+5%EB%B6%84%EC%82%AC%ED%83%90+4.19+%ED%98%81%EB%AA%85" target="_blank" rel="noopener noreferrer" class="resource-link">📺 [추천 영상] EBS 5분사탐 - 4·19 혁명</a>
                                     </div>
                                 </div>
                             </div>
                         `,
                         guide: "[지도 유의점] 4·19 혁명은 폭동이 아니라, 망가진 민주주의 규칙을 바로잡기 위해 시민들이 평화롭게 시작한 주권 행사였으며 국가의 무력 진압에 맞선 정당한 저항이었음을 명확히 안내합니다."
                     },
-                    // 3-4: 항거가 남긴 선물, 평화적 도구
                     {
                         content: `
                             <div class="w-full text-center">
@@ -647,7 +1156,7 @@
                                 <p class="text-[36px] text-[#4a4036] font-bold mb-12 leading-[1.6]">
                                     선조들이 목숨 걸고 민주주의 시스템을 지켜준 덕분에, 오늘날 우리는 피를 흘리지 않고도<br>우리 사회의 불의(부당함)를 해결할 수 있는 <span class="text-[#b34036] underline">평화롭고 지혜로운 도구</span>를 갖게 되었습니다.
                                 </p>
-                                <div class="grid grid-cols-4 gap-8 max-w-6xl mx-auto">
+                                <div class="grid grid-cols-4 gap-8 max-w-6xl mx-auto mobile-grid-2">
                                     <div class="bg-orange-50 p-10 rounded-[30px] shadow-lg text-4xl font-bold text-orange-900 border-4 border-orange-200 flex flex-col items-center">
                                         <span class="text-7xl mb-6">🏫</span>학급 회의<br><span class="text-2xl text-gray-600 mt-2 font-normal">(건의함)</span>
                                     </div>
@@ -665,7 +1174,6 @@
                         `,
                         guide: "[의미 연결] 과거의 희생 덕분에 지켜진 민주주의 제도를 통해, 오늘날 우리가 일상이나 사회의 부당함을 평화롭게 고쳐나갈 수 있는 구체적인 방법들을 찾아봅니다."
                     },
-                    // 3-5: 성찰 - 일상 속 작은 용기
                     {
                         content: `
                             <div class="w-full flex flex-col items-center text-center">
@@ -691,7 +1199,6 @@
                 subtitle: "통일의 사명",
                 icon: "🕊️",
                 slides: [
-                    // 4-1: 타이틀
                     {
                         content: `
                             <div class="text-center w-full">
@@ -705,7 +1212,6 @@
                         `,
                         guide: "[문제인식] 우리 사회의 다양한 문제를 탐색하는 과정에서 '분단'의 특수성을 이해하고, 헌법이 지향하는 평화적 통일의 의미를 알아봅니다."
                     },
-                    // 4-2: 민주개혁과 사명의 뜻 짚기 (사명 뜻풀이 명확히 표시!)
                     {
                         content: `
                             <div class="w-full text-center">
@@ -725,9 +1231,8 @@
                                 </div>
                             </div>
                         `,
-                        guide: "[의미 발견] 요청하신 '민주개혁'과 '사명'의 뜻을 학생들이 한눈에 명확히 볼 수 있도록 큼직한 카드로 구성했습니다. 우리 사회에서 고쳐야 할 문제들을 먼저 브레인스토밍해 보세요."
+                        guide: "[의미 발견] '민주개혁'과 '사명'의 뜻을 학생들이 한눈에 명확히 볼 수 있도록 구성했습니다. 우리 사회에서 고쳐야 할 문제들을 먼저 브레인스토밍해 보세요."
                     },
-                    // 4-3: 진정한 평화란 무엇일까?
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -744,15 +1249,14 @@
                         `,
                         guide: "[문제탐색] 단순히 전쟁이 없는 상태(소극적 평화)를 넘어, 분단으로 인한 불안과 고통, 차별이 해결된 상태(적극적 평화)에 대해 이야기 나누어 봅시다."
                     },
-                    // 4-4: 현실의 갈등 vs 헌법의 사명 (통일부 링크 포함)
                     {
                         content: `
                             <div class="w-full text-center">
-                                <div class="flex justify-between items-end max-w-6xl mx-auto mb-8">
+                                <div class="flex justify-between items-end max-w-6xl mx-auto mb-8 mobile-stack gap-4">
                                     <h2 class="text-5xl font-bold text-[#a67c52]">[탐구 2] 현실의 어려움 vs 헌법의 사명</h2>
-                                    <a href="https://www.unikorea.go.kr/" target="_blank" class="resource-link">🌐 대한민국 통일부 살펴보기</a>
+                                    <a href="https://www.unikorea.go.kr/" target="_blank" rel="noopener noreferrer" class="resource-link">🌐 대한민국 통일부 살펴보기</a>
                                 </div>
-                                <div class="flex justify-center gap-10 max-w-6xl mx-auto items-stretch">
+                                <div class="flex justify-center gap-10 max-w-6xl mx-auto items-stretch mobile-stack">
                                     <div class="bg-white/90 p-10 rounded-[35px] shadow-lg flex-1 border-2 border-gray-300 text-left flex flex-col justify-center">
                                         <p class="text-4xl text-gray-800 font-bold mb-6 border-b-2 pb-4">📉 통일을 망설이는 이유 (현실)</p>
                                         <p class="text-[34px] text-gray-700 font-bold leading-[1.9]">
@@ -771,12 +1275,11 @@
                         `,
                         guide: "[문제탐색] 전 세계에서 유일하게 우리나라만 겪고 있는 분단 문제와 정부에 '통일부'가 따로 존재하는 이유를 살펴보고, 왜 평화 정착이 헌법적 사명인지 토의합니다."
                     },
-                    // 4-5: 독일 통일의 교훈
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
                                 <h2 class="text-5xl font-bold mb-10 text-[#a67c52]">[탐구 3] 제도적 통일, 그리고 '마음의 통일'</h2>
-                                <div class="bg-white/95 p-12 rounded-[40px] shadow-xl max-w-6xl w-full flex gap-10 items-center border-4 border-gray-300">
+                                <div class="bg-white/95 p-12 rounded-[40px] shadow-xl max-w-6xl w-full flex gap-10 items-center border-4 border-gray-300 mobile-stack-center">
                                     <div class="text-[110px] bg-gray-100 p-8 rounded-full border-4 border-gray-300">🧱</div>
                                     <div class="text-left">
                                         <h3 class="text-[42px] font-bold text-gray-800 mb-4">독일 통일의 교훈: 오스탈지(Ostalgie)와 마음의 벽</h3>
@@ -788,12 +1291,11 @@
                                         </p>
                                     </div>
                                 </div>
-                                <a href="https://www.youtube.com/watch?v=wjLES4cr96I" target="_blank" class="resource-link mt-8">📺 [추천 영상] 1989년, 독일 통일 비하인드 스토리</a>
+                                <a href="https://www.youtube.com/watch?v=wjLES4cr96I" target="_blank" rel="noopener noreferrer" class="resource-link mt-8">📺 [추천 영상] 1989년, 독일 통일 비하인드 스토리</a>
                             </div>
                         `,
                         guide: "[문제탐색] 무력 통일이 아닌 헌법이 말하는 진정한 '평화적 통일'을 이루기 위해 우리가 지금부터 어떤 마음의 준비를 해야 할지 생각해 봅니다."
                     },
-                    // 4-6: 우리가 그리는 평화의 미래 (사후 활동: A4 대문접기 8컷 만화 안내 추가)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -816,13 +1318,12 @@
                 ]
             },
 
-            // ==================== [5차시] 정의와 인도, 동포애 (6장 - 컨설팅 의견 완벽 반영) ====================
+            // ==================== [5차시] 정의와 인도, 동포애 (6장) ====================
             {
                 title: "5차시",
                 subtitle: "법과 따뜻한 마음",
                 icon: "⚖️",
                 slides: [
-                    // 5-1: 타이틀
                     {
                         content: `
                             <div class="text-center w-full">
@@ -836,7 +1337,6 @@
                         `,
                         guide: "[문제인식] 헌법 전문의 '정의·인도와 동포애' 구절과 헌법 제10조(행복추구권), 제11조(평등권), 제34조(인간다운 생활권)를 통해 우리 사회가 만들고 싶은 모습을 질문합니다."
                     },
-                    // 5-2: 제한하는 정의 - 차별일까, 보호일까? (컨설팅 피드백 반영: 6가지 일상 양보·보호 사례로 전면 교체!)
                     {
                         content: `
                             <div class="w-full text-center">
@@ -892,18 +1392,17 @@
                                 </div>
                             </div>
                         `,
-                        guide: "[탐구 1] 컨설팅 의견을 반영하여, 공동체의 안전과 약자를 위해 내가 양보해야 하는 일상 속 규칙들(목줄, 안내견 출입, 장애인 주차구역, 스쿨존 등)과 토론 사례(노키즈존)로 구성했습니다."
+                        guide: "[탐구 1] 공동체의 안전과 약자를 위해 내가 양보해야 하는 일상 속 규칙들(목줄, 안내견 출입, 장애인 주차구역, 스쿨존 등)과 토론 사례(노키즈존)를 함께 토의해 봅시다."
                     },
-                    // 5-3: 시혜적 연민에서 권리의 보장으로 (유니버설 디자인 6대 사례 및 도서 링크)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
-                                <div class="flex justify-between items-end w-full max-w-6xl mb-6">
+                                <div class="flex justify-between items-end w-full max-w-6xl mb-6 mobile-stack gap-4">
                                     <h2 class="text-5xl font-bold text-[#a67c52]">[탐구 2] 시혜적 연민(동정)에서 '권리의 보장'으로!</h2>
-                                    <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=295409683&start=pcsearch_auto" target="_blank" class="resource-link">📖 『연민 대신 권리를 나누기로 했다』</a>
+                                    <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=295409683&start=pcsearch_auto" target="_blank" rel="noopener noreferrer" class="resource-link">📖 『연민 대신 권리를 나누기로 했다』</a>
                                 </div>
                                 <div class="bg-white/95 p-10 rounded-[40px] shadow-2xl max-w-6xl w-full border-[6px] border-blue-200">
-                                    <div class="grid grid-cols-3 gap-5 mb-8 text-center">
+                                    <div class="grid grid-cols-3 gap-5 mb-8 text-center mobile-grid-2">
                                         <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200"><span class="text-5xl block mb-2">🚌</span><p class="text-3xl font-bold text-gray-800">휠체어 저상버스</p></div>
                                         <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200"><span class="text-5xl block mb-2">🟨</span><p class="text-3xl font-bold text-gray-800">길거리 점자 블록</p></div>
                                         <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200"><span class="text-5xl block mb-2">🔊</span><p class="text-3xl font-bold text-gray-800">시각장애인 청각안내</p></div>
@@ -921,9 +1420,8 @@
                                 </div>
                             </div>
                         `,
-                        guide: "[탐구 2] 2차 지도안의 사례(저상버스, 점자블록, 청각안내, 지하철 엘리베이터, 레버형 손잡이, 픽토그램)를 모두 담았습니다. 모두를 위한 제도가 결국 미래의 나를 지키는 연대임을 강조해 주세요."
+                        guide: "[탐구 2] 모두를 위한 유니버설 디자인 사례(저상버스, 점자블록, 청각안내, 지하철 엘리베이터, 레버형 손잡이, 픽토그램)를 통해 결국 미래의 나를 지키는 연대임을 강조해 주세요."
                     },
-                    // 5-4: 딜레마 토론 - 장발장의 빵 (보충 심화 토론)
                     {
                         content: `
                             <div class="w-full text-center">
@@ -932,7 +1430,7 @@
                                     <p class="text-[38px] font-bold text-[#3a3028] leading-[1.65] mb-10 text-center">
                                         폭설로 고립되어 굶어 죽어가는 가족을 살리기 위해 몰래 식료품을 훔친 사람이 붙잡혔습니다.<br>여러분이 판사라면 어떤 판결을 내리겠습니까?
                                     </p>
-                                    <div class="flex justify-center gap-10 w-full">
+                                    <div class="flex justify-center gap-10 w-full mobile-stack">
                                         <div class="bg-blue-50 p-10 rounded-3xl border-4 border-blue-200 flex-1">
                                             <h3 class="text-4xl font-bold text-blue-900 mb-4 text-center leading-tight">⚖️ 엄격한 법<br><span class="text-3xl text-blue-700 font-normal mt-1 inline-block">(정의)</span></h3>
                                             <p class="text-[32px] text-blue-950 leading-relaxed font-bold">"아무리 사정이 딱해도 법은 법이다! 예외 없이 단호하게 처벌해야 사회 질서가 유지된다."</p>
@@ -947,26 +1445,24 @@
                         `,
                         guide: "[심화 토론] 법의 저울(정의)과 따뜻한 마음(인도/동포애)이 부딪히는 순간, 두 가치를 어떻게 조화시킬 수 있을지 생각해보는 활동입니다."
                     },
-                    // 5-5: 사회를 지키는 따뜻한 연대 (전주 얼굴 없는 천사)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
                                 <h2 class="text-5xl font-bold mb-10 text-[#a67c52]">[사례 나눔] 우리 사회를 지키는 따뜻한 동포애</h2>
-                                <div class="bg-white/95 p-14 rounded-[40px] shadow-2xl max-w-6xl flex gap-12 items-center border-[6px] border-yellow-200">
+                                <div class="bg-white/95 p-14 rounded-[40px] shadow-2xl max-w-6xl flex gap-12 items-center border-[6px] border-yellow-200 mobile-stack-center">
                                     <div class="text-[110px] bg-yellow-50 p-8 rounded-full shadow-inner border-2 border-yellow-300">👼</div>
                                     <div class="text-left">
                                         <h3 class="text-[44px] font-bold text-gray-800 mb-6">24년째 이어지는 전주 '얼굴 없는 천사'</h3>
                                         <p class="text-[35px] text-gray-700 font-bold leading-[1.75] mb-8">
                                             매년 연말, 이름도 얼굴도 남기지 않고 어려운 이웃을 위해 수천만 원을 두고 사라지는 분이 계십니다. 법이 강제하지 않아도 서로를 돌보는 따뜻한 마음이 바로 헌법이 말하는 <span class="text-[#b34036] underline">'인도와 동포애'</span>입니다.
                                         </p>
-                                        <a href="https://www.youtube.com/watch?v=Ro_W1_HA9wk" target="_blank" class="resource-link">🎬 [추천 영상] 24년째 이어지는 기부, 전주 얼굴 없는 천사</a>
+                                        <a href="https://www.youtube.com/watch?v=Ro_W1_HA9wk" target="_blank" rel="noopener noreferrer" class="resource-link">🎬 [추천 영상] 24년째 이어지는 기부, 전주 얼굴 없는 천사</a>
                                     </div>
                                 </div>
                             </div>
                         `,
                         guide: "[사례 나눔] 국가의 제도적 권리 보장과 함께, 시민들의 따뜻한 연대(동포애)가 어우러질 때 우리 사회가 더욱 단단해짐을 확인합니다."
                     },
-                    // 5-6: 우리가 기대하는 사회 슬로건 (2차 지도안의 수정된 성찰 발문 완벽 반영!)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -982,18 +1478,17 @@
                                 </div>
                             </div>
                         `,
-                        guide: "[정리 및 발전] 2차 지도안의 수정된 발문을 그대로 반영했습니다. 실질적 평등과 정의, 동포애가 어우러진 사회의 모습을 슬로건으로 완성해 봅시다."
+                        guide: "[정리 및 발전] 실질적 평등과 정의, 동포애가 어우러진 사회의 모습을 나만의 슬로건으로 완성해 봅시다."
                     }
                 ]
             },
 
-            // ==================== [6차시] 기회균등과 인류공영 (6장 - 실질적 평등 중심으로 개편) ====================
+            // ==================== [6차시] 기회균등과 인류공영 (6장) ====================
             {
                 title: "6차시",
                 subtitle: "세계와 연결된 우리",
                 icon: "🌍",
                 slides: [
-                    // 6-1: 타이틀
                     {
                         content: `
                             <div class="text-center w-full">
@@ -1007,21 +1502,20 @@
                         `,
                         guide: "[문제인식] 우리나라 안에서의 공정한 출발(기회균등)이 국경 밖 세계(인류공영)로 어떻게 확장되는지 탐구해 봅니다."
                     },
-                    // 6-2: 안과 밖의 약속 (원의 확장)
                     {
                         content: `
                             <div class="w-full text-center">
                                 <h2 class="text-5xl font-bold mb-10 text-[#a67c52]">[만남] 안과 밖의 약속 (공정의 원 확장하기)</h2>
-                                <div class="flex justify-center items-center gap-12">
-                                    <div class="bg-blue-50 w-[430px] h-[430px] rounded-full flex flex-col justify-center items-center shadow-xl border-[12px] border-blue-200 p-6">
+                                <div class="flex justify-center items-center gap-12 mobile-stack-center">
+                                    <div class="circle-card bg-blue-50 w-[430px] h-[430px] rounded-full flex flex-col justify-center items-center shadow-xl border-[12px] border-blue-200 p-6">
                                         <h3 class="text-4xl font-bold text-blue-900 mb-4">🏠 안으로는</h3>
                                         <p class="text-[42px] font-bold text-[#3a3028] mb-4">기회균등</p>
                                         <p class="text-2xl text-gray-700 font-bold bg-white/80 px-6 py-4 rounded-2xl shadow-sm leading-relaxed">
                                             누구에게나 차별 없는<br>공정한 출발선(실질적 평등) 보장
                                         </p>
                                     </div>
-                                    <div class="text-6xl text-[#a67c52] font-bold">》》</div>
-                                    <div class="bg-green-50 w-[470px] h-[470px] rounded-full flex flex-col justify-center items-center shadow-2xl border-[14px] border-green-300 p-6">
+                                    <div class="text-6xl text-[#a67c52] font-bold mobile-rotate-arrow">》》</div>
+                                    <div class="circle-card bg-green-50 w-[470px] h-[470px] rounded-full flex flex-col justify-center items-center shadow-2xl border-[14px] border-green-300 p-6">
                                         <h3 class="text-4xl font-bold text-green-900 mb-4">🌍 밖으로는</h3>
                                         <p class="text-[46px] font-bold text-[#3a3028] mb-4">인류공영</p>
                                         <p class="text-2xl text-gray-700 font-bold bg-white/80 px-6 py-4 rounded-2xl shadow-sm leading-relaxed">
@@ -1033,7 +1527,6 @@
                         `,
                         guide: "[개념 짚기] 우리나라 안에서의 '기회균등(공정한 출발선)'이라는 공정함이 마치 원이 넓어지듯 국경 밖 세계로 확장되는 것이 곧 '인류공영'입니다."
                     },
-                    // 6-3: 탐구 1 - 기회균등과 공정한 출발선 (컨설팅 피드백 반영: 실질적 평등 3대 주제로 전면 개편!)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -1070,14 +1563,13 @@
                                         </p>
                                     </div>
                                 </div>
-                                <div class="bg-blue-50 px-10 py-4 rounded-2xl border-2 border-blue-200 shadow-sm">
+                                <div class="bg-blue-50 px-10 py-4 rounded-2xl border-2 border-blue-200 shadow-sm w-full max-w-6xl text-center">
                                     <p class="text-[32px] text-blue-950 font-bold">💬 질문: 국가는 왜 많은 세금을 들여 누구에게나 공정한 출발선(실질적 평등)을 마련해 줄까요?</p>
                                 </div>
                             </div>
                         `,
-                        guide: "[탐구 1] 컨설팅 의견과 2차 지도안을 반영하여, 형식적 평등 대신 '실질적 평등(공정한 출발선)'을 보여주는 3가지 주제(1층 투표소·점자투표, 무상급식·장난감도서관·문화누리카드, 무상교육·특수학급·방과후바우처)로 구성했습니다."
+                        guide: "[탐구 1] 실질적 평등(공정한 출발선)을 보여주는 3가지 주제(1층 투표소·점자투표, 무상급식·장난감도서관·문화누리카드, 무상교육·특수학급·방과후바우처)를 살펴봅니다."
                     },
-                    // 6-4: 탐구 2-1 - 김구의 나의 소원과 우리의 식탁
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -1100,7 +1592,6 @@
                         `,
                         guide: "[탐구 2] 강대국에게 짓밟혔던 아픈 역사를 가졌기에 오히려 세계 평화에 앞장서겠다는 선언(인류공영)과, 오늘날 기후위기로 촘촘히 연결된 우리의 삶을 연결해 봅니다."
                     },
-                    // 6-5: 탐구 2-2 - 투발루 수중 연설 딜레마
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -1109,11 +1600,11 @@
                                     <p class="text-[36px] text-[#3a3028] font-bold mb-8 leading-[1.7]">
                                         "우리나라에도 힘들고 어려운 사람이 많은데, 기후위기로 가라앉고 있는<br>먼 나라 <span class="text-blue-700 underline">투발루</span>를 돕기 위해 국가 세금을 쓰는 것은 옳은 일일까요?"
                                     </p>
-                                    <div class="flex items-center gap-10 justify-center bg-blue-50 p-8 rounded-3xl border-2 border-blue-200 mb-6">
+                                    <div class="flex items-center gap-10 justify-center bg-blue-50 p-8 rounded-3xl border-2 border-blue-200 mb-6 mobile-stack-center">
                                         <div class="text-[85px]">🌊</div>
                                         <div class="text-left">
                                             <p class="text-[34px] text-blue-950 font-bold mb-4">가라앉는 섬나라, 투발루 외무장관의 바닷속 수중 연설</p>
-                                            <a href="https://www.youtube.com/watch?v=SbEgcoAmR2k" target="_blank" class="resource-link">🎬 [추천 영상] 잠기는 투발루의 수중 연설 (KBS)</a>
+                                            <a href="https://www.youtube.com/watch?v=SbEgcoAmR2k" target="_blank" rel="noopener noreferrer" class="resource-link">🎬 [추천 영상] 잠기는 투발루의 수중 연설 (KBS)</a>
                                         </div>
                                     </div>
                                     <p class="text-3xl text-gray-700 font-bold">👉 기후위기와 환경 문제는 한 나라만의 문제가 아닌, 인류 모두의 생존 문제입니다!</p>
@@ -1122,7 +1613,6 @@
                         `,
                         guide: "[탐구 2] 투발루 외무장관의 수중 연설 영상을 함께 시청하며, '나'를 지키면서 동시에 '지구(인류공영)'를 위하는 길이 무엇인지 열린 대화를 나눕니다."
                     },
-                    // 6-6: 성찰 - 나의 위치에서 할 수 있는 일
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
@@ -1160,7 +1650,6 @@
                 subtitle: "내일의 헌법 제안",
                 icon: "🌟",
                 slides: [
-                    // 7-1: 타이틀
                     {
                         content: `
                             <div class="text-center w-full">
@@ -1174,7 +1663,6 @@
                         `,
                         guide: "[문제인식] 1~6차시 여정을 마무리하며, 헌법이 왜 바뀌어 왔는지 살펴보고 우리가 살아갈 미래의 헌법을 직접 제안해 보는 시간입니다."
                     },
-                    // 7-2: 내 마음에 들어온 헌법 한 줄 (책갈피 필사 활동)
                     {
                         content: `
                             <div class="w-full text-center">
@@ -1195,13 +1683,12 @@
                         `,
                         guide: "[만남] 미리 준비된 헌법 조항 모음집과 투명 책갈피(네임펜)를 활용해, 학생 각자가 가장 소중하게 여기는 헌법 문장을 정성껏 필사하고 의미를 나누게 합니다."
                     },
-                    // 7-3: 헌법의 나이테 (권력자 개헌 vs 시민 개헌 비교)
                     {
                         content: `
                             <div class="w-full text-center">
                                 <h2 class="text-5xl font-bold mb-4 text-[#a67c52]">[탐구 1] 헌법의 나이테: 법 중의 법인 헌법을 왜 바꾸었을까?</h2>
                                 <p class="text-3xl text-gray-600 font-bold mb-10">"1948년 7월 12일에 제정되고 <span class="text-[#b34036] underline">8차에 걸쳐 개정된 헌법</span>을 이제 국회의 의결을 거쳐 국민투표에 의하여 개정한다."</p>
-                                <div class="flex justify-center gap-12 max-w-6xl mx-auto items-stretch">
+                                <div class="flex justify-center gap-12 max-w-6xl mx-auto items-stretch mobile-stack">
                                     <div class="bg-gray-100 p-12 rounded-[40px] shadow-lg flex-1 border-t-[16px] border-red-800 flex flex-col justify-center">
                                         <h3 class="text-[42px] font-bold text-gray-800 mb-6">😤 권력자를 위한 개헌</h3>
                                         <p class="text-[34px] text-gray-700 font-bold leading-[1.7] bg-white p-8 rounded-3xl shadow-sm">
@@ -1219,7 +1706,6 @@
                         `,
                         guide: "[문제탐색] 똑같이 법을 바꾸는 '개헌'이라도 누가, 어떤 가치를 위해 바꾸었는지에 따라 전혀 다른 의미를 가짐을 비교하며 가치 판단을 해봅니다."
                     },
-                    // 7-4: 현재 진단 - '좋아바' 활동
                     {
                         content: `
                             <div class="w-full text-center">
@@ -1243,17 +1729,16 @@
                         `,
                         guide: "[문제탐색] 모둠별로 포스트잇에 우리 사회의 '좋은 점, 아쉬운 점, 바라는 점(좋아바)'을 적어 분류하고, 칠판 화면에 대표 의견을 타이핑하며 공유해 보세요."
                     },
-                    // 7-5: 내가 쓰는 제9차 개정 헌법 (2차 지도안 명칭 반영)
                     {
                         content: `
                             <div class="w-full flex flex-col items-center">
                                 <h2 class="text-5xl font-bold mb-8 text-[#a67c52]">[성찰] 내가 쓰는 제9차 개정 헌법</h2>
                                 <div class="bg-white/95 p-14 rounded-[45px] shadow-2xl border-[6px] border-[#a67c52] max-w-6xl w-full text-center">
-                                    <div class="flex justify-center gap-4 mb-8">
-                                        <span class="text-3xl text-green-800 bg-green-100 px-6 py-2 rounded-full font-bold">🌱 기후위기·생태계 보호</span>
-                                        <span class="text-3xl text-orange-800 bg-orange-100 px-6 py-2 rounded-full font-bold">🐾 동물권 존중</span>
-                                        <span class="text-3xl text-purple-800 bg-purple-100 px-6 py-2 rounded-full font-bold">🤖 인공지능(AI)·디지털 윤리</span>
-                                        <span class="text-3xl text-blue-800 bg-blue-100 px-6 py-2 rounded-full font-bold">🧒 어린이·청소년의 권리</span>
+                                    <div class="flex justify-center flex-wrap gap-3 mb-8">
+                                        <span class="tag-chip text-3xl text-green-800 bg-green-100 px-6 py-2 rounded-full font-bold">🌱 기후위기·생태계 보호</span>
+                                        <span class="tag-chip text-3xl text-orange-800 bg-orange-100 px-6 py-2 rounded-full font-bold">🐾 동물권 존중</span>
+                                        <span class="tag-chip text-3xl text-purple-800 bg-purple-100 px-6 py-2 rounded-full font-bold">🤖 인공지능(AI)·디지털 윤리</span>
+                                        <span class="tag-chip text-3xl text-blue-800 bg-blue-100 px-6 py-2 rounded-full font-bold">🧒 어린이·청소년의 권리</span>
                                     </div>
                                     <div class="bg-[#fbf7f0] p-10 rounded-[30px] border-4 border-dashed border-[#a67c52] shadow-inner">
                                         <p class="text-[46px] font-bold text-[#3a3028] leading-[2.2]">
@@ -1271,7 +1756,7 @@
         ];
 
         /* =========================================================================
-           [시스템 제어 및 UI 로직]
+           [시스템 제어 및 자동 반응형 스케일링 엔진]
            ========================================================================= */
         const container = document.getElementById('app-container');
         const lobbyScreen = document.getElementById('lobby-screen');
@@ -1284,19 +1769,158 @@
         const sessionBadge = document.getElementById('session-badge');
         const lobbyCardsContainer = document.getElementById('lobby-cards-container');
         const scrollIndicator = document.getElementById('scroll-indicator');
+        const mobilePrevBtn = document.getElementById('mobile-prev-btn');
+        const mobileNextBtn = document.getElementById('mobile-next-btn');
 
-        let currentSessionIndex = -1; // -1 means Lobby
+        let currentSessionIndex = -1; // -1: 로비 화면
         let currentSlide = 0;
         let activeSlides = [];
         let isGuideVisible = false;
         let hasDismissedScrollIndicator = false;
+
+        // 보기 모드 상태: 'auto' (자동 맞춤) | 'slide' (강제 16:9 슬라이드) | 'mobile' (강제 모바일 맞춤)
+        let viewModePreference = 'auto';
+        let currentAppliedMode = 'slide';
+
+        /**
+         * 현재 실제 가시 뷰포트 크기를 정확하게 측정
+         * (모바일 주소창 및 가상 키보드 변화 대응)
+         */
+        function getViewportSize() {
+            if (window.visualViewport) {
+                return {
+                    width: Math.round(window.visualViewport.width),
+                    height: Math.round(window.visualViewport.height)
+                };
+            }
+            return {
+                width: document.documentElement.clientWidth || window.innerWidth,
+                height: document.documentElement.clientHeight || window.innerHeight
+            };
+        }
+
+        /**
+         * 기기 해상도와 방향에 맞춰 자동으로 화면 크기 및 레이아웃 조절
+         */
+        function updateResponsiveLayout() {
+            const { width: vw, height: vh } = getViewportSize();
+            const isEditing = document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true';
+
+            let targetMode = currentAppliedMode;
+
+            if (viewModePreference === 'mobile') {
+                targetMode = 'mobile';
+            } else if (viewModePreference === 'slide') {
+                targetMode = 'slide';
+            } else {
+                // 텍스트 입력 중 가상 키보드 때문에 화면 높이가 줄어든 경우에는 모드 전환을 보류
+                if (isEditing && currentAppliedMode === 'mobile' && vw < 768) {
+                    targetMode = 'mobile';
+                } else {
+                    const isPortrait = vh >= vw;
+                    // 모바일 세로 화면(폭 768px 미만 & 세로) 또는 초소형 화면(폭 540px 미만)은 모바일 맞춤 모드 적용
+                    targetMode = ((vw < 768 && isPortrait) || vw < 540) ? 'mobile' : 'slide';
+                }
+            }
+
+            if (targetMode === 'mobile') {
+                container.classList.remove('mode-slide');
+                container.classList.add('mode-mobile');
+                container.style.width = '100%';
+                container.style.height = `${vh}px`;
+                container.style.transform = 'none';
+            } else {
+                container.classList.remove('mode-mobile');
+                container.classList.add('mode-slide');
+                container.style.width = '1920px';
+                container.style.height = '1080px';
+
+                // 1920x1080 원본 비율을 유지하면서 어떤 PC/태블릿/모바일 가로 창에도 정확히 맞춤
+                const scaleX = vw / 1920;
+                const scaleY = vh / 1080;
+                const scale = Math.min(scaleX, scaleY);
+                container.style.transform = `translate(-50%, -50%) scale(${scale})`;
+            }
+
+            // 화면 전환 버튼 텍스트 갱신
+            const modeLabels = document.querySelectorAll('.mode-toggle-label');
+            modeLabels.forEach((label) => {
+                if (targetMode === 'mobile') {
+                    label.innerText = '🖥️ 16:9 보기';
+                } else {
+                    label.innerText = '📱 모바일 맞춤';
+                }
+            });
+
+            if (currentAppliedMode !== targetMode) {
+                currentAppliedMode = targetMode;
+                if (currentSessionIndex > -1) {
+                    setTimeout(checkScrollable, 120);
+                }
+            }
+        }
+
+        /**
+         * 사용자가 직접 모바일 맞춤 / 16:9 슬라이드 비율 전환
+         */
+        function toggleViewMode() {
+            if (currentAppliedMode === 'mobile') {
+                viewModePreference = 'slide';
+            } else {
+                viewModePreference = 'mobile';
+            }
+            updateResponsiveLayout();
+        }
+
+        /**
+         * 전체화면 전환 (지원되는 브라우저에서 동작)
+         */
+        function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    const elem = document.documentElement;
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen().catch(() => {});
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                }
+            } catch (err) {
+                // 일부 모바일 브라우저(iOS Safari 등)에서는 전체화면 API 미지원
+            }
+        }
+
+        // 다양한 리사이즈 및 회전 이벤트 감지
+        let resizeTimer = null;
+        function scheduleResize() {
+            updateResponsiveLayout();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(updateResponsiveLayout, 180);
+        }
+
+        window.addEventListener('resize', scheduleResize);
+        window.addEventListener('orientationchange', () => {
+            // 기기 회전 시 자동 모드로 복귀하여 가로/세로에 가장 알맞은 화면 제공
+            viewModePreference = 'auto';
+            scheduleResize();
+            setTimeout(updateResponsiveLayout, 400);
+        });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', scheduleResize);
+        }
 
         // 교사용 길잡이 토글
         function toggleTeacherGuide() {
             isGuideVisible = !isGuideVisible;
             const guide = document.getElementById('teacher-guide');
             const icon = document.getElementById('guide-icon');
-            if(isGuideVisible) {
+            if (isGuideVisible) {
                 guide.classList.add('show');
                 icon.innerText = '👀';
             } else {
@@ -1304,16 +1928,6 @@
                 icon.innerText = '💡';
             }
         }
-
-        // 1920x1080 반응형 스케일링 (어떤 모니터/모바일에서도 비율 유지)
-        function resizePresentation() {
-            const scaleX = window.innerWidth / 1920;
-            const scaleY = window.innerHeight / 1080;
-            const scale = Math.min(scaleX, scaleY);
-            container.style.transform = `scale(${scale})`;
-        }
-        window.addEventListener('resize', resizePresentation);
-        resizePresentation();
 
         // 로비 화면 카드 렌더링
         function renderLobby() {
@@ -1323,9 +1937,9 @@
                 card.className = "lobby-card bg-white/95 p-9 rounded-[30px] shadow-xl border-4 border-transparent cursor-pointer flex flex-col items-center justify-center text-center transition-all duration-300";
                 card.onclick = () => startSession(idx);
                 card.innerHTML = `
-                    <div class="text-[75px] mb-4">${session.icon}</div>
-                    <h3 class="text-4xl font-bold text-[#a67c52] mb-3">${session.title}</h3>
-                    <p class="text-2xl text-[#3a3028] font-bold bg-[#fbf7f0] border border-[#e2d5c3] w-full py-3 rounded-xl">${session.subtitle}</p>
+                    <div class="card-icon text-[75px] mb-4">${session.icon}</div>
+                    <h3 class="card-title text-4xl font-bold text-[#a67c52] mb-3">${session.title}</h3>
+                    <p class="card-subtitle text-2xl text-[#3a3028] font-bold bg-[#fbf7f0] border border-[#e2d5c3] w-full py-3 rounded-xl">${session.subtitle}</p>
                 `;
                 lobbyCardsContainer.appendChild(card);
             });
@@ -1336,21 +1950,21 @@
             currentSessionIndex = idx;
             activeSlides = projectData[idx].slides;
             currentSlide = 0;
-            
+
             isGuideVisible = false;
             document.getElementById('teacher-guide').classList.remove('show');
             document.getElementById('guide-icon').innerText = '💡';
             sessionBadge.innerText = `${projectData[idx].title} · ${projectData[idx].subtitle}`;
-            
+
             lobbyScreen.classList.add('fade-out');
             setTimeout(() => {
                 lobbyScreen.style.display = 'none';
-                presentationScreen.style.display = 'block';
+                presentationScreen.style.display = currentAppliedMode === 'mobile' ? 'flex' : 'block';
                 setTimeout(() => {
                     presentationScreen.classList.remove('fade-out');
                     renderSlide(0);
-                }, 50);
-            }, 350);
+                }, 40);
+            }, 280);
         }
 
         // 로비로 돌아가기
@@ -1362,38 +1976,47 @@
                 currentSessionIndex = -1;
                 setTimeout(() => {
                     lobbyScreen.classList.remove('fade-out');
-                }, 50);
-            }, 350);
+                }, 40);
+            }, 280);
+        }
+
+        // 모바일 하단 버튼 활성/비활성 상태 업데이트
+        function updateNavButtonState() {
+            if (!mobilePrevBtn || !mobileNextBtn) return;
+            mobilePrevBtn.disabled = currentSlide <= 0;
+            mobilePrevBtn.style.opacity = currentSlide <= 0 ? '0.45' : '1';
+            mobileNextBtn.disabled = currentSlide >= activeSlides.length - 1;
+            mobileNextBtn.style.opacity = currentSlide >= activeSlides.length - 1 ? '0.45' : '1';
         }
 
         // 슬라이드 화면 렌더링
         function renderSlide(index) {
-            if(index < 0 || index >= activeSlides.length) return;
-            
+            if (index < 0 || index >= activeSlides.length) return;
+
             slideContentArea.classList.add('fade-out');
             setTimeout(() => {
-                slideWrapper.scrollTop = 0; // 스크롤 최상단 초기화
+                slideWrapper.scrollTop = 0;
 
                 slideContentArea.innerHTML = activeSlides[index].content;
                 guideText.innerText = activeSlides[index].guide;
-                
+
                 pageIndicator.innerText = `${index + 1} / ${activeSlides.length}`;
                 progressBar.style.width = `${((index + 1) / activeSlides.length) * 100}%`;
-                
+                updateNavButtonState();
+
                 slideContentArea.classList.remove('fade-out');
-                
                 setTimeout(checkScrollable, 150);
-            }, 250);
+            }, 220);
         }
 
         // 스크롤 안내 인디케이터 제어 함수 (1회성 노출)
         function checkScrollable() {
             hasDismissedScrollIndicator = false;
-            if(!scrollIndicator) return;
-            if (slideWrapper.scrollHeight > slideWrapper.clientHeight + 15) {
+            if (!scrollIndicator) return;
+            if (slideWrapper.scrollHeight > slideWrapper.clientHeight + 20) {
                 scrollIndicator.style.display = 'flex';
-                setTimeout(() => { 
-                    if(!hasDismissedScrollIndicator) scrollIndicator.style.opacity = '1'; 
+                setTimeout(() => {
+                    if (!hasDismissedScrollIndicator) scrollIndicator.style.opacity = '1';
                 }, 10);
             } else {
                 scrollIndicator.style.opacity = '0';
@@ -1402,7 +2025,7 @@
         }
 
         slideWrapper.addEventListener('scroll', () => {
-            if(!hasDismissedScrollIndicator && slideWrapper.scrollTop > 15) {
+            if (!hasDismissedScrollIndicator && slideWrapper.scrollTop > 15) {
                 hasDismissedScrollIndicator = true;
                 scrollIndicator.style.opacity = '0';
                 setTimeout(() => { scrollIndicator.style.display = 'none'; }, 300);
@@ -1423,12 +2046,42 @@
             }
         }
 
+        /* =========================================================================
+           [터치 스와이프 및 키보드 단축키 지원]
+           ========================================================================= */
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        presentationScreen.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        presentationScreen.addEventListener('touchend', (e) => {
+            if (currentSessionIndex === -1 || e.changedTouches.length !== 1) return;
+            const isEditing = document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true';
+            if (isEditing) return;
+
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+
+            // 수직 스크롤이 아닌 명확한 좌우 스와이프(65px 이상)일 때만 슬라이드 전환
+            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                if (dx < 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        }, { passive: true });
+
         // 키보드 단축키 지원 (실시간 타이핑 중에는 간섭하지 않음)
         document.addEventListener('keydown', (e) => {
             if (currentSessionIndex === -1) return;
-            
-            const isEditing = document.activeElement.getAttribute('contenteditable') === 'true';
-            if (isEditing) return; 
+
+            const isEditing = document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true';
+            if (isEditing) return;
 
             if (e.key === 'ArrowRight' || e.key === ' ') {
                 e.preventDefault();
@@ -1443,8 +2096,9 @@
             }
         });
 
-        // 초기 로비 실행
+        // 초기 실행
         renderLobby();
+        updateResponsiveLayout();
     </script>
 </body>
 </html>
